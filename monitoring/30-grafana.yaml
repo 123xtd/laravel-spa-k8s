@@ -13,6 +13,11 @@ data:
     apiVersion: 1
     datasources:
       - name: Prometheus
+        # A FIXED uid, and it is load-bearing: every dashboard panel names
+        # its datasource as uid "prometheus". Without this line Grafana
+        # invented one (PBFA97CFB590B2093) and every panel on every
+        # dashboard showed "No data" -- found 2026-11-12.
+        uid: prometheus
         type: prometheus
         access: proxy
         url: http://prometheus.monitoring.svc.cluster.local:9090
