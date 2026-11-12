@@ -803,6 +803,58 @@ data:
             },
             "overrides": []
           }
+        },
+        {
+          "type": "stat",
+          "title": "Business applications received",
+          "gridPos": {
+            "x": 0,
+            "y": 32,
+            "w": 8,
+            "h": 4
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "Applications from the header's Register your business form, each emailed to buyandsellpage@baspi.ca. A new one also pings Discord (BusinessApplicationReceived). Counted in Dragonfly, so a Dragonfly restart starts the tally again from 0; the emails are the real record.",
+          "targets": [
+            {
+              "expr": "max by (site) (business_applications_total)",
+              "legendFormat": "{{site}}",
+              "refId": "A"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "#3a5fd9",
+                    "value": null
+                  }
+                ]
+              },
+              "color": {
+                "mode": "thresholds"
+              },
+              "decimals": 0
+            },
+            "overrides": []
+          },
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "textMode": "value_and_name",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            }
+          }
         }
       ]
     }

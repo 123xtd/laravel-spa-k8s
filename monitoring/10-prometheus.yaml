@@ -220,8 +220,38 @@ data:
       - job_name: prometheus
         static_configs:
           - targets: ["localhost:9090"]
+
+      # ---- Business applications (the header's Register your business) ----
+      # The app counts each application it emails to the business inbox
+      # and serves the count at /internal/metrics, to in-cluster hostnames
+      # only (it 404s on any public hostname). Through the Service, so any
+      # one pod answers -- they all read the same counter.
+      #
+      # The two sites keep separate counters (live and the test clone use
+      # different Redis databases), so `site` says which one.
+      - job_name: business-applications
+        metrics_path: /internal/metrics
+        static_configs:
+          - targets: ["laravel-spa-app.laravel-spa.svc.cluster.local:80"]
+            labels: { site: live }
+          - targets: ["laravel-spa-app-clone.laravel-spa.svc.cluster.local:80"]
+            labels: { site: test }
   alerts.yml: |
     groups:
+      # Not a fault -- a heads-up. A business filled in the application
+      # form, and the full application is in the buyandsellpage@baspi.ca
+      # inbox. Reaches the phone through the same Discord webhook as
+      # every other alert.
+      - name: business
+        interval: 30s
+        rules:
+          - alert: BusinessApplicationReceived
+            expr: increase(business_applications_total[5m]) > 0
+            labels: { severity: warning }
+            annotations:
+              summary: "New business application on the {{ $labels.site }} site -- check buyandsellpage@baspi.ca"
+              runbook: "The application is in the inbox; reply to it to answer the applicant. Running count: Grafana, Live site dashboard."
+
       - name: site
         interval: 30s
         rules:
