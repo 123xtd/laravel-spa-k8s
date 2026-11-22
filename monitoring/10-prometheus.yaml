@@ -252,6 +252,40 @@ data:
               summary: "New business application on the {{ $labels.site }} site -- check buyandsellpage@baspi.ca"
               runbook: "The application is in the inbox; reply to it to answer the applicant. Running count: Grafana, Live site dashboard."
 
+      # Bots. Heads-ups, not faults: everything below was refused or
+      # cheap when these were set (2026-11-22, live app averaging 0.04 of
+      # a core). Thresholds sit above the worst of the week before, so a
+      # routine scan stays quiet and only something unusual pings.
+      # Details: Grafana, "Bots and visitors".
+      - name: bots
+        interval: 30s
+        rules:
+          # Scanners hammering for files we do not have. Measured
+          # 2026-11-15..22: average 0.04/s, worst 15 minutes 4.7/s, and
+          # 94 minutes a week above 1/s -- so "10x normal" would ping for
+          # routine scans. This fires above the week's worst.
+          - alert: ScannerSurge
+            expr: |
+              sum(rate(traefik_service_requests_total{service=~"laravel-spa-laravel-spa-https.*|laravel-spa-minio-public-https.*",code=~"400|403|404|405"}[15m])) > 5
+            for: 5m
+            labels: { severity: warning }
+            annotations:
+              summary: "Scanner surge on the live site: {{ $value | printf \"%.1f\" }} refused requests a second for 15+ minutes"
+              runbook: "Grafana, Bots and visitors: what they are asking for and how much CPU it costs. Refusals are cheap; check the Live site p95 before doing anything."
+
+          # A bot fetching real pages fast -- a crawler or scraper rather
+          # than a scanner. Counted by the app, so it sees pages that
+          # exist, not just refusals. 3/s is about 2,700 requests in 15
+          # minutes; the whole live site averaged 0.47/s that week.
+          - alert: BotSurge
+            expr: |
+              sum(rate(site_requests_total{site="live",class=~"bot|scanner"}[15m])) > 3
+            for: 5m
+            labels: { severity: warning }
+            annotations:
+              summary: "Bot surge on the live site: {{ $value | printf \"%.1f\" }} bot requests a second reaching the app"
+              runbook: "Grafana, Bots and visitors: the busiest-programs table names it. Check the Live site p95 and app CPU before doing anything."
+
       - name: site
         interval: 30s
         rules:

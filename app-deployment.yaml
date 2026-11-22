@@ -75,7 +75,7 @@ spec:
           # nothing in the manifest to show it. The clone stays on
           # :latest and picks up each build; promoting is the deliberate
           # act of moving this line.
-          image: ghcr.io/123xtd/laravel-spa-app@sha256:ef265dc62da5200987a6a23f0a503052697b7905a125bdb5073067c9cbaf259c
+          image: ghcr.io/123xtd/laravel-spa-app@sha256:4d63b55a6bfea86b98825d5c33a985f2331c263875ae852a205404771b9dd92e
           ports:
             - containerPort: 8080
           envFrom:
@@ -312,7 +312,7 @@ spec:
           # also meant `kubectl apply` reported this deployment
           # unchanged and never rolled it, so it quietly ran whatever it
           # had pulled whenever it last restarted.
-          image: ghcr.io/123xtd/laravel-spa-ssr@sha256:5b3f473b744995350bd112d33e96d5d0ad30415e96e1608067b08c56d6beb27c
+          image: ghcr.io/123xtd/laravel-spa-ssr@sha256:57621acf27886ecb7829fc0197c02c32c43c60b0d52efd7573ca1972128d4b6b
           ports:
             - containerPort: 13714
           # The tier had no probe at all, so a pod that was running but
