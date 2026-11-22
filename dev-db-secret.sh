@@ -23,10 +23,10 @@
 
 set -euo pipefail
 
-SATURN="mars@192.168.100.110"
+SATURN="${DEV_DB_SSH:-mars@192.168.100.110}"   # override: DEV_DB_SSH=user@192.168.100.102
 NS="laravel-spa"
 SECRET="laravel-spa-dev-db"
-DB_HOST="192.168.100.110"   # the IP, not saturn.local: pods cannot resolve mDNS
+DB_HOST="${DEV_DB_HOST:-192.168.100.110}"   # override: DEV_DB_HOST=192.168.100.102. The IP, not saturn.local: pods cannot resolve mDNS
 DB_PORT="3306"
 DB_NAME="basp_dev"
 DB_USER="basp_dev"

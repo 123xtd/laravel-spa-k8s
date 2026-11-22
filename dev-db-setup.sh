@@ -40,7 +40,7 @@ fi
 echo "   $(. /etc/os-release && echo "$PRETTY_NAME")"
 echo "   address(es): $(hostname -I)"
 case "$(hostname -I)" in
-  *192.168.100.110*) ;;
+  *192.168.100.110*|*192.168.100.102*) ;;   # saturn, or loadgen repurposed while saturn is down
   *) echo "   WARNING: expected to run on 192.168.100.110. Continue only if you moved it." ;;
 esac
 
