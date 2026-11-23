@@ -30,11 +30,11 @@ spec:
             - name: ghcr-pull-secret
           containers:
             - name: send-saved-search-alerts
-              # :latest (main) until the feature is on the live site; then
-              # pin to the live digest and bump it with each release, like
-              # app-deployment.yaml -- this job sends real email to real
-              # people and should run what live runs.
-              image: ghcr.io/123xtd/laravel-spa-app:latest
+              # Pinned to the LIVE app digest: bump it with every release,
+              # same value as laravel-spa-app in app-deployment.yaml. This
+              # job sends real email to real people and must run what live
+              # runs, never main.
+              image: ghcr.io/123xtd/laravel-spa-app@sha256:7b8a6e4db8ce43c6fa7f206022c50ea937b665c6475af068082566b85ad34570
               command: ["php", "artisan", "saved-searches:send-alerts"]
               workingDir: /var/www/html
               envFrom:
