@@ -1,0 +1,53 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: saved-search-alerts
+  namespace: laravel-spa
+spec:
+  # Hourly, at seven past (off the top of the hour, when the other jobs
+  # and the backup cluster). Emails each person one digest of new listings
+  # matching their saved searches -- see App\Console\Commands\
+  # SendSavedSearchAlerts. Hourly is the promise made on the page: "at
+  # most once an hour, in one email".
+  schedule: "7 * * * *"
+  timeZone: "America/Winnipeg"
+  # Forbid: two overlapping runs would both read the same new listings
+  # before either moved its searches on, and people would get them twice.
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 600
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      # Not retried: a failed run leaves every search where it was, so
+      # the next hour picks up the same listings anyway. A retry minutes
+      # later risks a second email to anyone the first run already reached.
+      backoffLimit: 0
+      template:
+        spec:
+          restartPolicy: Never
+          imagePullSecrets:
+            - name: ghcr-pull-secret
+          containers:
+            - name: send-saved-search-alerts
+              # :latest (main) until the feature is on the live site; then
+              # pin to the live digest and bump it with each release, like
+              # app-deployment.yaml -- this job sends real email to real
+              # people and should run what live runs.
+              image: ghcr.io/123xtd/laravel-spa-app:latest
+              command: ["php", "artisan", "saved-searches:send-alerts"]
+              workingDir: /var/www/html
+              envFrom:
+                - secretRef:
+                    name: laravel-spa-secrets
+              securityContext:
+                allowPrivilegeEscalation: false
+                runAsNonRoot: true
+                runAsUser: 82
+                runAsGroup: 82
+                capabilities:
+                  drop: ["ALL"]
+                seccompProfile:
+                  type: RuntimeDefault
+              # No requests, no limits -- by policy. See the note in
+              # yard-sales-prune-cronjob.yaml for why.
