@@ -40,8 +40,8 @@ fi
 echo "   $(. /etc/os-release && echo "$PRETTY_NAME")"
 echo "   address(es): $(hostname -I)"
 case "$(hostname -I)" in
-  *192.168.100.110*|*192.168.100.102*) ;;   # saturn, or loadgen repurposed while saturn is down
-  *) echo "   WARNING: expected to run on 192.168.100.110. Continue only if you moved it." ;;
+  *192.168.100.110*|*192.168.100.139*) ;;   # saturn, or pluto standing in while saturn is away
+  *) echo "   WARNING: expected to run on saturn (.110) or pluto (.139). Continue only if you moved it." ;;
 esac
 
 say "installing mysql-server (skipped if present)"
@@ -122,25 +122,28 @@ fi
 say "checking it from here"
 sudo mysql -e "SELECT @@version AS version, @@bind_address AS bind_address;" | sed 's/^/   /'
 
-cat <<'NEXT'
+THIS_HOST=$(hostname -I | tr ' ' '\n' | grep '^192\.168\.100\.' | head -1)
+
+cat <<NEXT
 
 == done. Next:
 
   1. Tell Claude it is ready. It will verify reachability from jupiter
      and from inside the cluster.
 
-  2. Create the Kubernetes secret FROM YOUR OWN SHELL so the password
-     never passes through the conversation:
+  2. Point the dev tier at this box FROM YOUR OWN SHELL ON JUPITER, so
+     the password never passes through the conversation:
 
-       kubectl create secret generic laravel-spa-dev-db \
-         -n laravel-spa \
-         --from-literal=DB_HOST=192.168.100.110 \
-         --from-literal=DB_PORT=3306 \
-         --from-literal=DB_DATABASE=basp_dev \
-         --from-literal=DB_USERNAME=basp_dev \
-         --from-literal=DB_PASSWORD='the-password-you-just-set'
+       kubectl create secret generic laravel-spa-dev-db \\
+         -n laravel-spa \\
+         --from-literal=DB_HOST=${THIS_HOST} \\
+         --from-literal=DB_PORT=3306 \\
+         --from-literal=DB_DATABASE=basp_dev \\
+         --from-literal=DB_USERNAME=basp_dev \\
+         --from-literal=DB_PASSWORD='the-password-you-just-set' \\
+         --dry-run=client -o yaml | kubectl apply -f -
 
-  3. If this box is on DHCP, give it a reservation. The dev tier breaks
-     if .110 moves.
+  3. If this box is on DHCP, give it a fixed address. The dev tier
+     breaks if ${THIS_HOST} moves.
 
 NEXT
