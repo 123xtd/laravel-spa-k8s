@@ -34,7 +34,7 @@ spec:
               # same value as laravel-spa-app in app-deployment.yaml. This
               # job sends real email to real people and must run what live
               # runs, never main.
-              image: ghcr.io/123xtd/laravel-spa-app@sha256:7b8a6e4db8ce43c6fa7f206022c50ea937b665c6475af068082566b85ad34570
+              image: ghcr.io/123xtd/laravel-spa-app@sha256:dda37249b381ac02a17170ff5a2b137f9910ebd485da43e2fadee4b049ee8646
               command: ["php", "artisan", "saved-searches:send-alerts"]
               workingDir: /var/www/html
               envFrom:
