@@ -386,8 +386,14 @@ data:
         interval: 60s
         rules:
           # cert-manager renews automatically; this fires when it has not.
+          #
+          # max by (sans) first: Traefik keeps reporting a certificate it
+          # has already replaced, until the pod restarts. Without it the
+          # old copy fired this 4 days before ITS expiry (2026-11-28),
+          # while the renewed one had 63 days left. The newest copy of
+          # each name set is the one being served.
           - alert: TLSCertificateExpiringSoon
-            expr: min(traefik_tls_certs_not_after - time()) / 86400 < 14
+            expr: min(max by (sans) (traefik_tls_certs_not_after) - time()) / 86400 < 14
             for: 1h
             labels: { severity: warning }
             annotations:
