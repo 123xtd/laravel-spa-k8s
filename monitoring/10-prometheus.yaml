@@ -437,11 +437,11 @@ data:
           # nearly lost before a size cap was added.
           - alert: PrometheusDiskFilling
             expr: >
-              prometheus_tsdb_storage_blocks_bytes / 1024 / 1024 / 1024 > 7
+              prometheus_tsdb_storage_blocks_bytes / 1024 / 1024 / 1024 > 38
             for: 30m
             labels: { severity: warning }
             annotations:
-              summary: "Prometheus is holding {{ $value | printf \"%.1f\" }} GiB against a 9.7 GiB volume and an 8 GiB retention cap"
+              summary: "Prometheus is holding {{ $value | printf \"%.1f\" }} GiB against a 49 GiB volume and a 42 GiB retention cap"
 
           - alert: NodeMemoryLow
             expr: >
@@ -477,11 +477,15 @@ spec:
   #   than status.capacity
   #
   # So the whole file failed to apply, silently, until something needed
-  # changing in it. The live volume is 10Gi; this records that rather
+  # changing in it. The live volume is 50Gi; this records that rather
   # than contradicting it.
+  #
+  # 10Gi -> 50Gi on 2026-12-08: at ~0.9 GB/day the 8GB cap was cutting
+  # history to 8 days. 50Gi holds 30 days with room to grow (x3 Longhorn
+  # copies, so ~150GB across the nodes).
   resources:
     requests:
-      storage: 10Gi
+      storage: 50Gi
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -515,7 +519,8 @@ spec:
           args:
             - --config.file=/etc/prometheus/prometheus.yml
             - --storage.tsdb.path=/prometheus
-            - --storage.tsdb.retention.time=15d
+            # 30 days (was 15, 2026-12-08): compare this week with last month.
+            - --storage.tsdb.retention.time=30d
             # SIZE CAP AS A BACKSTOP, added 2026-10-16 before an
             # unattended multi-day soak.
             #
@@ -530,7 +535,10 @@ spec:
             # 8GB leaves headroom on the volume and makes Prometheus drop
             # the OLDEST blocks rather than die. Losing last week is
             # recoverable; losing this weekend is not.
-            - --storage.tsdb.retention.size=8GB
+            #
+            # 42GB on the 50Gi volume since 2026-12-08 (was 8GB on 10Gi). Prometheus
+            # reads GB as GiB, so this is 42 of the 49 GiB actually usable.
+            - --storage.tsdb.retention.size=42GB
             - --web.enable-lifecycle
             # PUSH, not scrape, and only for the load generators.
             #
