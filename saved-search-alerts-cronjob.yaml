@@ -34,8 +34,10 @@ spec:
               # same value as laravel-spa-app in app-deployment.yaml. This
               # job sends real email to real people and must run what live
               # runs, never main.
-              image: ghcr.io/123xtd/laravel-spa-app@sha256:dda37249b381ac02a17170ff5a2b137f9910ebd485da43e2fadee4b049ee8646
-              command: ["php", "artisan", "saved-searches:send-alerts"]
+              image: ghcr.io/123xtd/laravel-spa-app@sha256:72acbb04b432ace3982cef32780fdc37494aa7ea53f81c6c19965d23f7276936
+              # Both hourly alert emails: saved searches, then Notify me
+              # (release 2026-12-29). Separate so one failing still runs the other.
+              command: ["sh", "-c", "php artisan saved-searches:send-alerts; s=$?; php artisan notify-me:send-alerts && exit $s"]
               workingDir: /var/www/html
               envFrom:
                 - secretRef:
